@@ -26,6 +26,24 @@ services:
       retries: 12
       start_period: 10s
 
+  garage-init:
+    build: ./init
+    depends_on:
+      garage:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      GARAGE_RPC_SECRET: "${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET is required (openssl rand -hex 32)}"
+      S3_BUCKET: "${S3_BUCKET:-procurement}"
+      S3_KEY_NAME: "${S3_KEY_NAME:-procurement-app}"
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - ./init/setup.sh:/init/setup.sh:ro
+      # Read-only node key so the CLI can authenticate to the daemon over RPC.
+      - garage_meta:/var/lib/garage/meta:ro
+      # Repo root so the sidecar can persist generated credentials (gitignored).
+      - ./:/repo
+
 volumes:
   garage_meta:
   garage_data:
