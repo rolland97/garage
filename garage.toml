@@ -1,0 +1,18 @@
+metadata_dir = "/var/lib/garage/meta"
+data_dir     = "/var/lib/garage/data"
+db_engine    = "lmdb"           # default since 0.9; explicit for clarity
+
+replication_factor = 1          # single node
+
+rpc_bind_addr   = "[::]:3901"
+rpc_public_addr = "garage:3901" # bridge-network DNS name (deliberate deviation from docs' host mode)
+# rpc_secret / admin_token are injected via GARAGE_RPC_SECRET / GARAGE_ADMIN_TOKEN env
+
+[s3_api]
+s3_region     = "garage"
+api_bind_addr = "[::]:3900"
+root_domain   = ".s3.garage.local"
+
+[admin]
+api_bind_addr = "[::]:3903"
+# admin_token via GARAGE_ADMIN_TOKEN env

@@ -1,0 +1,31 @@
+name: garage
+
+services:
+  garage:
+    image: dxflrs/garage:v2.3.0
+    container_name: garage
+    restart: unless-stopped
+    environment:
+      GARAGE_RPC_SECRET: "${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET is required (openssl rand -hex 32)}"
+      GARAGE_ADMIN_TOKEN: "${GARAGE_ADMIN_TOKEN:?GARAGE_ADMIN_TOKEN is required (openssl rand -hex 32)}"
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    ports:
+      # S3 API — forwarded so host-side tooling (php artisan serve, aws/curl) reaches it.
+      - "${FORWARD_S3_PORT:-3900}:3900"
+      # Admin API — loopback-only; bearer-token protected but never exposed beyond the host.
+      - "127.0.0.1:${FORWARD_ADMIN_PORT:-3903}:3903"
+    # 3901 (RPC) stays in-network; 3902 (web) unused.
+    healthcheck:
+      # The garage binary doubles as a CLI; status exits 0 once the RPC layer answers.
+      test: ["CMD", "/garage", "-c", "/etc/garage.toml", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  garage_meta:
+  garage_data:
