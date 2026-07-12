@@ -39,7 +39,17 @@ id/secret is generated; re-copy `s3-credentials.env` into consumers.
 
 ## Connect
 
-Credentials: `s3-credentials.env` (written by `garage-init`).
+Credentials: `s3-credentials.env` (written by `garage-init`). Variables it contains:
+
+| Variable | Value |
+|---|---|
+| `S3_ACCESS_KEY_ID` | generated access key id |
+| `S3_SECRET_ACCESS_KEY` | generated secret key |
+| `S3_BUCKET` | bucket name (default `procurement`) |
+| `S3_REGION` | `garage` |
+| `S3_ENDPOINT_IN_NETWORK` | `http://garage:3900` |
+| `S3_ENDPOINT_HOST` | `http://localhost:3900` |
+| `S3_USE_PATH_STYLE_ENDPOINT` | `true` |
 
 | | endpoint |
 |---|---|
